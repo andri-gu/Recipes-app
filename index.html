@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ec">
+<meta name="description" content="Твоя особиста кулінарна книга">
+<link rel="manifest" href="manifest.json">
+<title>Моя кулінарна книга</title>
+<style>
+:root{--bg:#f7f4ee;--paper:#fffefa;--ink:#282720;--muted:#898579;--line:#ebe6dc;--accent:#9b7651;--accent2:#e9ddcb;--shadow:0 8px 26px #493a2410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100dvh;padding:0 16px 96px}
+header{padding:24px 2px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand small{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.brand h1{font-size:25px;margin:3px 0 0;letter-spacing:-.7px}
+.round{border:0;background:var(--paper);width:44px;height:44px;border-radius:16px;box-shadow:var(--shadow);font-size:19px}
+.search{display:flex;gap:9px;background:var(--paper);padding:12px 15px;border-radius:17px;box-shadow:var(--shadow);align-items:center}
+.search input{border:0;outline:0;background:transparent;width:100%;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow:auto;padding:17px 0 8px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--muted);padding:9px 14px;border-radius:99px;font-size:13px}.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 13px}.section-head h2{font-size:18px;margin:0}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.recipe{background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid #eee9df;animation:rise .35s ease both;cursor:pointer;min-width:0}
+.photo{height:145px;background:linear-gradient(135deg,#eee6d9,#d8c8b2);position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo .placeholder{height:100%;display:grid;place-items:center;font-size:42px;color:#9b8a74}
+.fav{position:absolute;right:9px;top:9px;width:34px;height:34px;border:0;border-radius:50%;background:#fffefaed;font-size:17px}
+.info{padding:12px 13px 14px}.info h3{font-size:15px;margin:0 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:11px;color:var(--muted);display:flex;gap:8px}
+.empty{grid-column:1/-1;text-align:center;padding:42px 20px;background:var(--paper);border:1px dashed #dcd2c2;border-radius:20px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:16px;margin:8px}
+.fab{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border:0;border-radius:18px;padding:15px 23px;background:var(--ink);color:white;box-shadow:0 10px 28px #28272035;font-weight:650;z-index:4}
+.overlay{position:fixed;inset:0;background:#211d18a6;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.overlay.show{display:flex;animation:fade .2s}
+.sheet{background:var(--bg);width:min(100%,700px);max-height:94dvh;overflow:auto;border-radius:25px 25px 18px 18px;padding:20px;animation:slide .28s ease}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sheet h2{margin:0;font-size:21px}.close{border:0;background:#ebe5da;border-radius:50%;width:36px;height:36px;font-size:20px}
+.field{margin:13px 0}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 7px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:13px;color:var(--ink);outline-color:var(--accent)}textarea{min-height:92px;resize:vertical}
+.photo-pick{width:100%;min-height:115px;border:1px dashed #c9bba7;background:var(--paper);border-radius:16px;display:grid;place-items:center;color:var(--muted);overflow:hidden}.photo-pick img{width:100%;max-height:190px;object-fit:cover}
+.primary{width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;padding:14px;font-weight:650;margin-top:10px}.danger{background:#f3e5df;color:#8b4434}
+.detail-photo{width:100%;height:220px;object-fit:cover;border-radius:17px;background:#e9dfd1}.detail-body{line-height:1.55;white-space:pre-wrap;font-size:14px}.detail-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 5px}
+.bottom-actions{display:flex;gap:9px}.bottom-actions button{flex:1}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#282720;color:white;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes slide{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:600px){.photo{height:190px}.grid{gap:17px}.app{padding-left:22px;padding-right:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><small>ТВОЯ ОСОБИСТА КОЛЕКЦІЯ</small><h1>Моя кулінарна книга</h1></div><button class="round" id="backup" title="Резервна копія">↥</button></header>
+<div class="search"><span>⌕</span><input id="search" placeholder="Знайти рецепт..." autocomplete="off"></div>
+<div class="chips" id="chips"></div>
+<div class="section-head"><h2 id="listTitle">Усі рецепти</h2><span class="count" id="count"></span></div>
+<div class="grid" id="recipes"></div>
+</div>
+<button class="fab" id="add">＋ Додати рецепт</button>
+<div class="overlay" id="editor"><div class="sheet">
+ <div class="sheet-top"><h2 id="editorTitle">Новий рецепт</h2><button class="close" data-close="editor">×</button></div>
+ <form id="form">
+  <div class="field"><label>ФОТО СТРАВИ</label><label class="photo-pick" for="photoInput" id="photoPreview"><span>＋ Додати фото з галереї</span></label><input id="photoInput" type="file" accept="image/*" hidden></div>
+  <div class="field"><label>НАЗВА РЕЦЕПТА *</label><input id="name" required maxlength="80" placeholder="Наприклад, домашня піца"></div>
+  <div class="field"><label>КАТЕГОРІЯ</label><select id="category"><option>Інше</option><option>Сніданки</option><option>Основні страви</option><option>Салати</option><option>Супи</option><option>Десерти</option><option>Випічка</option><option>Напої</option></select></div>
+  <div class="field"><label>ІНГРЕДІЄНТИ</label><textarea id="ingredients" placeholder="Що потрібно для приготування..."></textarea></div>
+  <div class="field"><label>ПРИГОТУВАННЯ</label><textarea id="steps" placeholder="Опиши кроки приготування..."></textarea></div>
+  <div class="field"><label>ЧАС ПРИГОТУВАННЯ</label><input id="time" placeholder="Наприклад, 30 хв"></div>
+  <button class="primary" type="submit">Зберегти рецепт</button>
+ </form>
+</div></div>
+<div class="overlay" id="detail"><div class="sheet">
+ <div class="sheet-top"><h2 id="detailTitle">Рецепт</h2><button class="close" data-close="detail">×</button></div>
+ <div id="detailContent"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script>
+const DB='recipe-book-db', STORE='recipes';
+let db, all=[], active='Усі', editId=null, photoData=null;
+const cats=['Усі','Обране','Сніданки','Основні страви','Салати','Супи','Десерти','Випічка','Напої','Інше'];
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function tx(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE)}
+function getAll(){return new Promise(res=>{let r=tx().getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.created-a.created))})}
+async function save(item){return new Promise((res,rej)=>{let r=tx('readwrite').put(item);r.onsuccess=res;r.onerror=()=>rej(r.error)})}
+async function remove(id){return new Promise(res=>{let r=tx('readwrite').delete(id);r.onsuccess=res})}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderChips(){$('chips').innerHTML=cats.map(c=>`<button class="chip ${active===c?'active':''}" data-cat="${c}">${c==='Обране'?'♥ ':''}${c}</button>`).join('')}
+function render(){
+ renderChips();let q=$('search').value.toLowerCase().trim();
+ let list=all.filter(x=>(active==='Усі'||(active==='Обране'?x.favorite:x.category===active))&&(!q||x.name.toLowerCase().includes(q)||x.ingredients.toLowerCase().includes(q)));
+ $('listTitle').textContent=active==='Усі'?'Усі рецепти':active;$('count').textContent=list.length+' '+(list.length===1?'рецепт':'рецептів');
+ $('recipes').innerHTML=list.length?list.map(x=>`<article class="recipe" data-open="${x.id}"><div class="photo">${x.photo?`<img src="${x.photo}" alt="">`:'<div class="placeholder">🍽️</div>'}<button class="fav" data-fav="${x.id}" aria-label="Обране">${x.favorite?'♥':'♡'}</button></div><div class="info"><h3>${safe(x.name)}</h3><div class="meta"><span>${safe(x.category)}</span>${x.time?`<span>· ${safe(x.time)}</span>`:''}</div></div></article>`).join(''):`<div class="empty"><div style="font-size:36px">🥣</div><b>${q?'Нічого не знайдено':'Тут поки порожньо'}</b>${q?'Спробуй інший пошуковий запит.':'Додай перший рецепт і створи власну кулінарну книгу!'}</div>`;
+}
+function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+function resetForm(){ $('form').reset();photoData=null;editId=null;$('photoPreview').innerHTML='<span>＋ Додати фото з галереї</span>';$('editorTitle').textContent='Новий рецепт'}
+function openEditor(item=null){resetForm();if(item){editId=item.id;$('editorTitle').textContent='Редагувати рецепт';$('name').value=item.name;$('category').value=item.category;$('ingredients').value=item.ingredients;$('steps').value=item.steps;$('time').value=item.time;photoData=item.photo;if(item.photo)$('photoPreview').innerHTML=`<img src="${item.photo}">`}show('editor')}
+$('add').onclick=()=>openEditor();
+$('photoInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){toast('Фото має бути менше 8 МБ');e.target.value='';return}photoData=await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)});$('photoPreview').innerHTML=`<img src="${photoData}">`};
+$('form').onsubmit=async e=>{e.preventDefault();let old=all.find(x=>x.id===editId);let item={id:editId||crypto.randomUUID(),name:$('name').value.trim(),category:$('category').value,ingredients:$('ingredients').value,steps:$('steps').value,time:$('time').value.trim(),photo:photoData,favorite:old?.favorite||false,created:old?.created||Date.now()};await save(item);all=await getAll();hide('editor');render();toast('Рецепт збережено!')};
+$('chips').onclick=e=>{let b=e.target.closest('[data-cat]');if(b){active=b.dataset.cat;render()}};
+$('search').oninput=render;
+$('recipes').onclick=e=>{let f=e.target.closest('[data-fav]');if(f){e.stopPropagation();let x=all.find(a=>a.id===f.dataset.fav);x.favorite=!x.favorite;save(x).then(async()=>{all=await getAll();render()});return}let card=e.target.closest('[data-open]');if(card)openDetail(card.dataset.open)};
+async function openDetail(id){let x=all.find(a=>a.id===id);if(!x)return;$('detailTitle').textContent=x.name;$('detailContent').innerHTML=`${x.photo?`<img class="detail-photo" src="${x.photo}">`:'<div class="detail-photo" style="display:grid;place-items:center;font-size:55px">🍽️</div>'}<div class="meta" style="margin-top:12px">${safe(x.category)} ${x.time?'· '+safe(x.time):''}</div><div class="detail-label">Інгредієнти</div><div class="detail-body">${safe(x.ingredients)||'Не вказано'}</div><div class="detail-label">Приготування</div><div class="detail-body">${safe(x.steps)||'Не вказано'}</div><div class="bottom-actions" style="margin-top:22px"><button class="primary" id="editRecipe" style="margin:0">Редагувати</button><button class="primary danger" id="deleteRecipe" style="margin:0">Видалити</button></div>`;show('detail');$('editRecipe').onclick=()=>{hide('detail');openEditor(x)};$('deleteRecipe').onclick=async()=>{if(confirm('Видалити цей рецепт?')){await remove(id);all=await getAll();hide('detail');render();toast('Рецепт видалено')}}}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+document.querySelectorAll('.overlay').forEach(o=>o.onclick=e=>{if(e.target===o)hide(o.id)});
+$('backup').onclick=()=>{let choice=confirm('Натисни OK, щоб експортувати резервну копію. Натисни Скасувати, щоб імпортувати копію.');if(choice){let blob=new Blob([JSON.stringify(all)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moia-kulinarna-knyha-backup.json';a.click();URL.revokeObjectURL(a.href)}else $('importFile').click()};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;for(let x of arr)if(x.id&&x.name)await save(x);all=await getAll();render();toast('Рецепти імпортовано')}catch{toast('Не вдалося прочитати файл копії')}e.target.value=''};
+(async()=>{await openDB();all=await getAll();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})})().catch(()=>toast('Помилка запуску сховища'));
+</script>
+</body></html>
